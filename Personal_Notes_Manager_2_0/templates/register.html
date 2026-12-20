@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Create account | NoteSpace{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <div class="auth-logo">✦</div>
+    <p class="eyebrow">GET STARTED</p>
+    <h1>Create your account</h1>
+    <p class="muted center">A calm space for all your thoughts.</p>
+    <form method="POST" action="{{ url_for('register') }}" class="form-stack">
+        <label>Username
+            <input type="text" name="username" placeholder="Choose a username" minlength="3" maxlength="50" required autocomplete="username">
+        </label>
+        <label>Email address
+            <input type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+        </label>
+        <label>Password
+            <input type="password" name="password" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password">
+        </label>
+        <button class="btn primary full" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

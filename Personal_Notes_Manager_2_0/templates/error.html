@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | NoteSpace{% endblock %}
+{% block content %}
+<section class="auth-card error-card">
+    <div class="auth-logo">!</div>
+    <p class="eyebrow">ERROR {{ code }}</p>
+    <h1>Something went wrong</h1>
+    <p class="muted center">{{ message }}</p>
+    <a class="btn primary full" href="{{ url_for('home') if session.get('user_id') else url_for('login') }}">Go back</a>
+</section>
+{% endblock %}

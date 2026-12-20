@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My profile | NoteSpace{% endblock %}
+{% block content %}
+<section class="profile-page">
+    <div class="section-heading"><div><p class="eyebrow">ACCOUNT SETTINGS</p><h1>My profile</h1><p class="muted">Update your account details and password.</p></div><span class="heading-icon">👤</span></div>
+    <div class="panel profile-panel">
+        <div class="profile-summary"><div class="avatar">{{ user['username'][:1]|upper }}</div><div><h2>{{ user['username'] }}</h2><p class="muted">Member since {{ user['created_at'] }}</p></div></div>
+        <form method="POST" action="{{ url_for('profile') }}" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label>Username<input type="text" name="username" value="{{ user['username'] }}" minlength="3" maxlength="50" required></label>
+            <label>Email address<input type="email" name="email" value="{{ user['email'] }}" required></label>
+            <div class="form-divider"><span>Password change</span></div>
+            <p class="muted small">Enter your current password to save profile changes. Add a new password only if you want to change it.</p>
+            <label>Current password<input type="password" name="current_password" required autocomplete="current-password"></label>
+            <label>New password<input type="password" name="new_password" minlength="6" placeholder="Leave blank to keep current password" autocomplete="new-password"></label>
+            <button class="btn primary" type="submit">Save profile</button>
+            <a class="btn subtle" href="{{ url_for('home') }}">Back to dashboard</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Login | NoteSpace{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <div class="auth-logo">✦</div>
+    <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
+    <h1>Welcome back</h1>
+    <p class="muted center">Log in to continue to your notes.</p>
+    <form method="POST" action="{{ url_for('login') }}" class="form-stack">
+        <label>Email address
+            <input type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+        </label>
+        <label>Password
+            <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+        </label>
+        <button class="btn primary full" type="submit">Log in</button>
+    </form>
+    <p class="auth-switch">New to NoteSpace? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

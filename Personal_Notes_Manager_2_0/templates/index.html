@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | NoteSpace{% endblock %}
+{% block content %}
+<section class="welcome-row">
+    <div>
+        <p class="eyebrow">YOUR PRIVATE SPACE</p>
+        <h1>Hello, {{ session.get('username', 'there') }} 👋</h1>
+        <p class="muted">Capture ideas, keep plans, and stay organized.</p>
+    </div>
+    <a href="{{ url_for('profile') }}" class="profile-chip">👤 My profile</a>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-icon">▤</span><div><p>Total notes</p><strong>{{ total_notes }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon">📌</span><div><p>Pinned notes</p><strong>{{ pinned_notes }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon">☻</span><div><p>Signed in as</p><strong class="stat-name">{{ session.get('username') }}</strong></div></article>
+</section>
+
+<div class="content-grid">
+    <section class="panel editor-panel">
+        {% if edit_note %}
+            <div class="section-heading"><div><p class="eyebrow">UPDATE</p><h2>Edit note</h2></div><span class="heading-icon">✎</span></div>
+            <form action="{{ url_for('update_note', note_id=edit_note['id']) }}" method="POST" class="form-stack">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label>Title<input type="text" name="title" maxlength="150" value="{{ edit_note['title'] }}" required></label>
+                <label>Category
+                    <select name="category">
+                        {% for item in ['Personal', 'Study', 'Work', 'Ideas', 'Important'] %}
+                        <option value="{{ item }}" {% if edit_note['category'] == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Your note<textarea name="content" rows="7" required>{{ edit_note['content'] }}</textarea></label>
+                <div class="button-row"><button class="btn primary" type="submit">Save changes</button><a class="btn subtle" href="{{ url_for('home') }}">Cancel</a></div>
+            </form>
+        {% else %}
+            <div class="section-heading"><div><p class="eyebrow">QUICK CAPTURE</p><h2>Create a note</h2></div><span class="heading-icon">＋</span></div>
+            <form action="{{ url_for('add_note') }}" method="POST" class="form-stack">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label>Title<input type="text" name="title" maxlength="150" placeholder="Give your note a title..." required></label>
+                <label>Category
+                    <select name="category">
+                        <option>Personal</option><option>Study</option><option>Work</option><option>Ideas</option><option>Important</option>
+                    </select>
+                </label>
+                <label>Your note<textarea name="content" rows="7" placeholder="Start writing your thoughts..." required></textarea></label>
+                <button class="btn primary" type="submit">＋ Save note</button>
+            </form>
+        {% endif %}
+    </section>
+
+    <section class="notes-area">
+        <div class="section-heading notes-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Saved notes</h2></div><span class="count-pill">{{ notes|length }} shown</span></div>
+        <form action="{{ url_for('home') }}" method="GET" class="filter-bar">
+            <input type="search" name="search" value="{{ search }}" placeholder="Search your notes...">
+            <select name="category">
+                <option value="">All categories</option>
+                {% for item in categories %}
+                <option value="{{ item['category'] }}" {% if selected_category == item['category'] %}selected{% endif %}>{{ item['category'] }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn dark" type="submit">Search</button>
+            {% if search or selected_category %}<a class="clear-link" href="{{ url_for('home') }}">Clear</a>{% endif %}
+        </form>
+
+        <div class="notes-grid">
+            {% for note in notes %}
+            <article class="note-card">
+                <div class="note-topline"><span class="category-tag">{{ note['category'] }}</span>{% if note['is_pinned'] %}<span class="pin-label">📌 Pinned</span>{% endif %}</div>
+                <h3>{{ note['title'] }}</h3>
+                <p class="note-content">{{ note['content'] }}</p>
+                <div class="note-meta">Updated {{ note['updated_at'] or 'recently' }}</div>
+                <div class="note-actions">
+                    <a class="action-link edit" href="{{ url_for('edit_note', note_id=note['id']) }}">Edit</a>
+                    <form method="POST" action="{{ url_for('pin_note', note_id=note['id']) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="action-link pin" type="submit">{{ 'Unpin' if note['is_pinned'] else 'Pin' }}</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('delete_note', note_id=note['id']) }}" onsubmit="return confirm('Delete this note permanently?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="action-link delete" type="submit">Delete</button>
+                    </form>
+                </div>
+            </article>
+            {% else %}
+            <div class="empty-state"><div class="empty-art">✎</div><h3>{% if search or selected_category %}No matching notes{% else %}Your page is a blank canvas{% endif %}</h3><p>{% if search or selected_category %}Try another search or category.{% else %}Create your first note using the form. Your ideas will live here.{% endif %}</p></div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+<footer class="footer">NoteSpace · Built with Python, Flask & SQLite</footer>
+{% endblock %}
